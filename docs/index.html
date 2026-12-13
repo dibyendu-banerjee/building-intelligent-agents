@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="An interactive, example-driven guide to building reliable AI agents: tools, MCP, skills, multi-agent systems, model routing, LangChain, and evaluation.">
+  <title>Building Intelligent Agents: Learn by Example</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="brand"><a href="#top" aria-label="Building Intelligent Agents home"><span class="brand-mark">AI</span><span>Agent Field Guide</span></a></div>
+    <button class="icon-button menu-toggle" id="menu-toggle" aria-label="Toggle table of contents" aria-controls="sidebar" aria-expanded="false"><span aria-hidden="true">☰</span></button>
+    <div class="top-actions">
+      <a class="top-link" href="#principles">Start learning</a>
+      <button class="icon-button theme-toggle" id="theme-toggle" aria-label="Switch color theme"><span aria-hidden="true">◐</span><span class="theme-label">Theme</span></button>
+    </div>
+  </header>
+
+  <div class="layout" id="top">
+    <aside class="sidebar" id="sidebar" aria-label="Table of contents">
+      <div class="sidebar-heading"><span>ON THIS PAGE</span><button class="icon-button sidebar-close" id="sidebar-close" aria-label="Close table of contents">×</button></div>
+      <nav class="toc">
+        <a href="#principles">Agent foundations</a>
+        <a href="#mcp">MCP</a>
+        <a href="#skills">Skills</a>
+        <a href="#multi-agent">Multi-agent systems</a>
+        <a href="#model-routing">Multiple LLMs</a>
+        <a href="#langchain">LangChain</a>
+        <a href="#observability">Observability &amp; evaluation</a>
+        <a href="#checklist">Production checklist</a>
+      </nav>
+      <div class="sidebar-note"><strong>Learn by building</strong><p>Each chapter pairs a design idea with a concrete example and a practical safety note.</p></div>
+    </aside>
+
+    <main id="main">
+      <section class="hero">
+        <div class="eyebrow"><span class="pulse"></span> FIELD GUIDE · 7 CORE TOPICS · NO BUILD STEP</div>
+        <h1>Building <span>Intelligent Agents</span><br>Learn by Example</h1>
+        <p class="hero-copy">A practical guide to agents that use tools, carry state, coordinate work, and earn trust through transparent evaluation—not just prompt cleverness.</p>
+        <div class="hero-actions"><a class="button primary" href="#principles">Explore the guide <span aria-hidden="true">↓</span></a><a class="button secondary" href="#workflow">Try the workflow explorer</a></div>
+        <div class="hero-meta"><span>01 / Design the loop</span><span>02 / Connect tools</span><span>03 / Measure outcomes</span></div>
+      </section>
+
+      <section class="intro-panel" aria-labelledby="intro-title">
+        <div><p class="eyebrow">A useful mental model</p><h2 id="intro-title">An agent is a controlled system, not a magic prompt.</h2><p>It combines a model with a bounded action loop, explicit tool contracts, state, policy checks, and a way to observe whether the result was useful. Keep authority in the host application; let the model propose actions, then validate them.</p></div>
+        <div class="mini-stat"><span class="stat-value">7</span><span class="stat-label">topics, from foundations to evaluation</span></div>
+      </section>
+
+      <section class="filter-panel" aria-label="Filter guide topics">
+        <div><p class="eyebrow">Choose a path</p><h2>Browse by topic</h2></div>
+        <div class="filter-tabs" role="group" aria-label="Topic filters">
+          <button class="filter-tab is-active" data-filter="all" aria-pressed="true">All topics</button>
+          <button class="filter-tab" data-filter="foundations" aria-pressed="false">Foundations</button>
+          <button class="filter-tab" data-filter="protocols" aria-pressed="false">Protocols &amp; skills</button>
+          <button class="filter-tab" data-filter="systems" aria-pressed="false">Agent systems</button>
+          <button class="filter-tab" data-filter="engineering" aria-pressed="false">Engineering</button>
+        </div>
+        <label class="search-box"><span class="sr-only">Search guide topics</span><span aria-hidden="true">⌕</span><input id="topic-search" type="search" placeholder="Search topics…"></label>
+      </section>
+
+      <section class="explorer-card" id="workflow" aria-labelledby="workflow-title">
+        <div class="section-kicker">INTERACTIVE EXPLORER</div>
+        <div class="explorer-heading"><div><h2 id="workflow-title">Walk through an agent run</h2><p>Choose a step to inspect what should happen—and what should not.</p></div><span class="tag">Request → Result</span></div>
+        <div class="flow-track" role="group" aria-label="Agent workflow steps">
+          <button class="flow-step is-active" data-flow-step="plan"><span class="flow-index">01</span><span>Plan</span></button><span class="flow-arrow" aria-hidden="true">→</span>
+          <button class="flow-step" data-flow-step="act"><span class="flow-index">02</span><span>Act</span></button><span class="flow-arrow" aria-hidden="true">→</span>
+          <button class="flow-step" data-flow-step="observe"><span class="flow-index">03</span><span>Observe</span></button><span class="flow-arrow" aria-hidden="true">→</span>
+          <button class="flow-step" data-flow-step="reflect"><span class="flow-index">04</span><span>Reflect</span></button>
+        </div>
+        <div class="flow-detail" aria-live="polite"><span class="flow-detail-icon" id="flow-icon">↗</span><div><h3 id="flow-detail-title">Plan within a budget</h3><p id="flow-detail-copy">Turn the request into a small next step. Select a tool only when it is needed, and keep the number of turns bounded.</p></div></div>
+      </section>
+
+      <div class="content-grid">
+        <div class="article-column">
+          <article class="topic-section" id="principles" data-category="foundations">
+            <div class="section-kicker">01 · FOUNDATIONS</div><h2>Agent foundations</h2>
+            <p class="lead">An agent repeatedly chooses a next action based on the request, its state, and what it has observed. The host—not the model—sets the allowed tools, validates arguments, and decides when a person must approve an action.</p>
+            <div class="four-cards">
+              <div class="concept-card"><span class="card-number">01</span><h3>Plan</h3><p>Choose a bounded next step rather than inventing a long plan that cannot react to new evidence.</p></div>
+              <div class="concept-card"><span class="card-number">02</span><h3>Act</h3><p>Request one typed tool call. Validate it against a schema and authorization policy.</p></div>
+              <div class="concept-card"><span class="card-number">03</span><h3>Observe</h3><p>Return the tool result as data. Treat external content as untrusted input, not new instructions.</p></div>
+              <div class="concept-card"><span class="card-number">04</span><h3>Reflect</h3><p>Check whether the goal is met, another safe action is needed, or the run should stop.</p></div>
+            </div>
+            <h3>A small, bounded tool loop</h3>
+            <p>This runnable JavaScript example uses a deterministic mock model so the control flow can be tried without credentials. A production adapter would call your chosen model and validate arguments with a schema library.</p>
+            <pre><code class="language-javascript">const tools = {
+  lookupOrder: async ({ orderId }) => ({ status: "in_transit", eta: "Friday" })
+};
+
+const mockModel = async (messages) => {
+  const hasObservation = messages.some((message) => message.role === "tool");
+  return hasObservation
+    ? { type: "final", text: "Order A-104 is in transit; ETA Friday." }
+    : { type: "tool", name: "lookupOrder", arguments: { orderId: "A-104" } };
+};
+
+async function runAgent({ request, maxTurns = 4 }) {
+  const messages = [{ role: "user", content: request }];
+  for (let turn = 0; turn < maxTurns; turn += 1) {
+    const decision = await mockModel(messages);
+    if (decision.type === "final") return decision.text;
+    if (decision.name !== "lookupOrder") throw new Error("Tool not allowed");
+    if (!/^A-\d{3}$/.test(decision.arguments.orderId)) throw new Error("Invalid order ID");
+    const result = await tools.lookupOrder(decision.arguments);
+    messages.push({ role: "tool", name: decision.name, content: JSON.stringify(result) });
+  }
+  throw new Error("Agent reached its turn limit");
+}
+
+runAgent({ request: "Where is order A-104?" }).then(console.log);</code></pre>
+            <div class="callout"><strong>Side effects need a checkpoint.</strong> Reading an order is low impact; issuing a refund, sending a message, or changing access is not. Require user approval for consequential actions and record who approved what.</div>
+            <h3>Memory: context is not a database</h3>
+            <div class="two-column">
+              <div><h4>Short-term context</h4><p>Recent turns and tool results used to answer the current request. It is temporary, bounded, and may be summarized or discarded.</p></div>
+              <div><h4>Persistent state</h4><p>Facts saved across sessions, such as a user preference. Store only what is needed, with consent, access controls, retention limits, and a correction/deletion path.</p></div>
+            </div>
+            <details class="deep-dive"><summary>Guardrail checklist for a tool call</summary><div class="details-body"><ul><li>Allowlist tool names; never dispatch arbitrary model-provided functions.</li><li>Validate types, ranges, identity, and authorization on the server.</li><li>Set timeouts, rate limits, output size limits, and a maximum number of turns.</li><li>Separate instructions from retrieved content and escape output for its destination.</li><li>Ask a human to approve irreversible or external-facing actions.</li></ul></div></details>
+          </article>
+
+          <article class="topic-section" id="mcp" data-category="protocols">
+            <div class="section-kicker">02 · INTEROPERABILITY</div><h2>MCP: a shared protocol for context and tools</h2>
+            <p class="lead">The Model Context Protocol (MCP) gives AI applications a common way to discover and use capabilities provided by separate servers. It standardizes the connection—not the trust decision, business policy, or correctness of a tool.</p>
+            <div class="protocol-map"><div><span class="protocol-icon">HOST</span><strong>AI application</strong><small>Owns policy and user experience</small></div><span class="map-line">↔</span><div><span class="protocol-icon">CLIENT</span><strong>MCP client</strong><small>Negotiates and routes protocol messages</small></div><span class="map-line">↔</span><div><span class="protocol-icon">SERVER</span><strong>MCP server</strong><small>Exposes approved capabilities</small></div></div>
+            <div class="three-cards"><div class="concept-card"><h3>Tools</h3><p>Actions the client may invoke, such as looking up an order. Calls are explicit and take structured arguments.</p></div><div class="concept-card"><h3>Resources</h3><p>Addressable context, such as a read-only document or record exposed by a URI.</p></div><div class="concept-card"><h3>Prompts</h3><p>Reusable prompt templates a server can offer to a client. The host decides whether to present or use them.</p></div></div>
+            <p>MCP messages use JSON-RPC. Standard transports include <code>stdio</code> for local processes and Streamable HTTP for remote servers. The client and server negotiate supported capabilities; the host should display consent and keep credentials out of model-visible content.</p>
+            <h3>Example: an inventory lookup tool contract</h3>
+            <p>A server advertises a narrow read-only tool. The host still checks whether this user may query the requested product before sending the call.</p>
+            <pre><code class="language-json">{
+  "name": "lookup_inventory",
+  "description": "Read available quantity for a product SKU",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "sku": { "type": "string", "pattern": "^[A-Z0-9-]{3,24}$" }
+    },
+    "required": ["sku"],
+    "additionalProperties": false
+  }
+}
+
+// Example structured result
+{
+  "sku": "CAM-42",
+  "available": 8,
+  "checkedAt": "2025-03-08T10:30:00Z"
+}</code></pre>
+            <details class="deep-dive"><summary>Connection lifecycle and trust boundaries</summary><div class="details-body"><ol><li>The host creates an MCP client and connects to a configured server over an approved transport.</li><li>Client and server initialize and negotiate protocol versions and capabilities.</li><li>The client lists tools/resources/prompts; the host applies policy before exposing them to a model.</li><li>A tool call is validated, authorized, executed by the server, and returned as structured content.</li><li>The host records a trace, filters sensitive output, and asks for approval when a call has side effects.</li></ol><p>Do not assume a server is trustworthy merely because it speaks MCP. Pin server configuration, scope credentials narrowly, and review tool descriptions and results as untrusted data.</p></div></details>
+          </article>
+
+          <article class="topic-section" id="skills" data-category="protocols">
+            <div class="section-kicker">03 · REUSABLE KNOW-HOW</div><h2>Skills: package instructions for repeatable work</h2>
+            <p class="lead">A skill is a reusable bundle of task instructions, constraints, and examples that helps an agent perform a class of work consistently. Skills are host-dependent: there is no single universal filename or discovery protocol, so follow the runtime's documented convention.</p>
+            <div class="two-column"><div><h4>Common structure</h4><ul><li>Clear name and short description for discovery</li><li>Step-by-step instructions and expected output</li><li>Constraints, escalation rules, and examples</li><li>Optional scripts or reference material</li></ul></div><div><h4>Discovery and invocation</h4><p>A host may scan known directories and load a skill when its description matches the user's request. Some load full instructions only on demand. A document can describe allowed behavior, but it does not grant tool permissions; the host enforces permissions separately.</p></div></div>
+            <h3>Original example: a release-note skill</h3>
+            <pre><code class="language-markdown">---
+name: release-notes
+description: Draft concise release notes from merged pull requests. Use when preparing a version announcement.
+---
+
+# Release notes
+
+## Instructions
+1. Group merged changes into Features, Fixes, and Maintenance.
+2. Explain user-visible impact in plain language.
+3. Link each item to its pull request when a trusted URL is provided.
+4. Return Markdown and include an Unreleased heading.
+
+## Constraints
+- Do not claim a change shipped unless its merge or release state is verified.
+- Do not include secrets, private incident details, or unmerged work.
+- If the input lacks evidence, mark the item for human verification.
+- Never publish or send the notes; prepare a draft only.
+
+## Example
+Input: "Merged PR #41 adds CSV export."
+Output: "### Features\n- Export reports as CSV (#41)."</code></pre>
+            <p class="note"><strong>File naming:</strong> many hosts use a directory containing `SKILL.md`; teams sometimes maintain an index named `SKILLS.md`. Treat both as conventions, not universal standards. Keep each skill narrowly scoped, reviewable, and version-controlled.</p>
+          </article>
+
+          <article class="topic-section" id="multi-agent" data-category="systems">
+            <div class="section-kicker">04 · COORDINATION</div><h2>Multi-agent systems</h2>
+            <p class="lead">Multiple agents help when work decomposes into genuinely independent tasks or when a distinct reviewer adds value. They also add latency, cost, coordination overhead, and more places for failures. Start with one agent unless separation measurably improves quality or control.</p>
+            <div class="pattern-grid"><div class="pattern"><span>01</span><div><strong>Orchestrator → workers</strong><p>Delegate bounded tasks; merge outputs against a shared schema.</p></div></div><div class="pattern"><span>02</span><div><strong>Router / triage</strong><p>Classify a request and route it to a specialist or a safe fallback.</p></div></div><div class="pattern"><span>03</span><div><strong>Peer handoff</strong><p>Pass a small, explicit task packet—not an unbounded transcript.</p></div></div><div class="pattern"><span>04</span><div><strong>Critic / reviewer</strong><p>Check claims against evidence; cap revision rounds and escalate disagreement.</p></div></div></div>
+            <h3>Example: bounded research brief workflow</h3>
+            <p>This executable sketch runs two independent workers, merges their notes, and asks a reviewer for one pass. Each worker receives only the task it needs.</p>
+            <pre><code class="language-javascript">async function buildBrief(topic, agents) {
+  const state = { topic, evidence: [], warnings: [], status: "working" };
+  const tasks = [
+    agents.sources({ topic, limit: 5 }),
+    agents.risks({ topic, limit: 5 })
+  ];
+  const [sources, risks] = await Promise.all(tasks);
+  state.evidence = sources.items;
+  state.warnings = risks.items;
+
+  const draft = await agents.writer({
+    topic: state.topic,
+    evidence: state.evidence,
+    warnings: state.warnings
+  });
+  const review = await agents.reviewer({ draft, evidence: state.evidence });
+  if (!review.supported) {
+    state.status = "needs_human_review";
+    state.reason = review.reason;
+    return state;
+  }
+  state.status = "ready_for_human_approval";
+  state.draft = draft;
+  return state;
+}</code></pre>
+            <details class="deep-dive"><summary>State, handoffs, and failure handling</summary><div class="details-body"><ul><li>Give every task an owner, deadline, input contract, output schema, and retry budget.</li><li>Persist shared state outside model messages; pass references and summaries, not entire histories.</li><li>Use idempotency keys for retried side-effecting operations.</li><li>On timeout, schema failure, or disagreement, return a partial result with a clear status—do not invent success.</li><li>Cap parallel workers and reviewer rounds. Record parent/child trace IDs for the whole run.</li></ul></div></details>
+          </article>
+
+          <article class="topic-section" id="model-routing" data-category="engineering">
+            <div class="section-kicker">05 · MODEL STRATEGY</div><h2>Using multiple LLMs</h2>
+            <p class="lead">Hide provider differences behind a small application interface, then route by task requirements. Select for measured quality, latency, cost, context limits, data policy, and structured-output behavior—not brand names alone.</p>
+            <div class="routing-table-wrap"><table><thead><tr><th>Need</th><th>Candidate profile</th><th>Check before routing</th></tr></thead><tbody><tr><td>Fast classification</td><td>Small, low-latency model</td><td>Accuracy on representative edge cases</td></tr><tr><td>Complex synthesis</td><td>Stronger reasoning model</td><td>Evidence faithfulness, latency, and cost</td></tr><tr><td>Strict JSON</td><td>Model with schema-constrained output</td><td>Schema pass rate and refusal behavior</td></tr><tr><td>Private/on-prem data</td><td>Approved hosted or open-weight model</td><td>Retention, residency, GPU capacity, license</td></tr></tbody></table></div>
+            <h3>Example: policy-based routing and fallback</h3>
+            <p>Provider names are configuration, not assumptions. Benchmark candidates in your environment; fall back only when the error is retryable and the alternate model meets the same data policy.</p>
+            <pre><code class="language-javascript">const catalog = {
+  fast: { id: "provider-a/compact", maxLatencyMs: 1800, json: true },
+  deep: { id: "provider-b/reasoning", maxLatencyMs: 9000, json: true },
+  local: { id: "local/instruct-8b", maxLatencyMs: 5000, json: false }
+};
+
+function chooseModel(task) {
+  if (task.dataClass === "restricted") return catalog.local;
+  if (task.needsSchema) return catalog.fast.json ? catalog.fast : catalog.deep;
+  if (task.complexity === "high") return catalog.deep;
+  return catalog.fast;
+}
+
+async function complete(task, adapters) {
+  const primary = chooseModel(task);
+  try {
+    return await adapters[primary.id].invoke(task, { timeoutMs: primary.maxLatencyMs });
+  } catch (error) {
+    if (!error.retryable || task.dataClass === "restricted") throw error;
+    return adapters[catalog.fast.id].invoke(task, { timeoutMs: catalog.fast.maxLatencyMs });
+  }
+}</code></pre>
+            <div class="callout"><strong>Fallback is a product decision.</strong> A retry can duplicate cost or change answer quality. Preserve the request's privacy class, output schema, and tool policy across providers; log the route and why it was chosen.</div>
+          </article>
+
+          <article class="topic-section" id="langchain" data-category="engineering">
+            <div class="section-kicker">06 · FRAMEWORKS</div><h2>LangChain: compose model workflows</h2>
+            <p class="lead">LangChain provides abstractions for prompts, models, tools, retrievers, and agent loops. LCEL-style composition connects these components as runnables, making data flow and intermediate steps easier to inspect. Use a framework where it reduces integration work; keep business policy in your application.</p>
+            <div class="three-cards"><div class="concept-card"><h3>Runnables</h3><p>Composable units with invocation, batching, and streaming patterns.</p></div><div class="concept-card"><h3>Retrievers</h3><p>Turn a query into relevant documents; inspect sources and control access.</p></div><div class="concept-card"><h3>Tools &amp; agents</h3><p>Wrap bounded functions as tools; an agent chooses among them under host policy.</p></div></div>
+            <h3>Example: retrieve, format, answer</h3>
+            <p>Assume `retriever` and `model` have been configured for an approved data source and provider. The chain keeps retrieval, prompt assembly, model invocation, and output parsing explicit.</p>
+            <pre><code class="language-python">from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.runnables import RunnableLambda
+from langchain_core.output_parsers import StrOutputParser
+
+prompt = ChatPromptTemplate.from_messages([
+    ("system", "Answer only from the supplied context. Say when it is insufficient."),
+    ("human", "Question: {question}\n\nContext:\n{context}")
+])
+
+format_docs = RunnableLambda(
+    lambda docs: "\n\n".join(doc.page_content for doc in docs)
+)
+
+chain = (
+    {
+        "context": retriever | format_docs,
+        "question": RunnableLambda(lambda inputs: inputs["question"])
+    }
+    | prompt
+    | model
+    | StrOutputParser()
+)
+
+answer = chain.invoke({"question": "What is the return window?"})
+print(answer)</code></pre>
+            <details class="deep-dive"><summary>Where an agent abstraction fits</summary><div class="details-body"><p>A framework agent typically binds tools to a model, interprets tool-call responses, executes tools, and loops until a final response or limit. Add application-level authorization, argument validation, approvals, and tracing around that loop. A tool declaration is not an authorization grant.</p><p>Pin compatible package versions and test the exact integration: LangChain package boundaries and provider APIs evolve.</p></div></details>
+          </article>
+
+          <article class="topic-section" id="observability" data-category="engineering">
+            <div class="section-kicker">07 · QUALITY &amp; TRUST</div><h2>Observability and evaluation</h2>
+            <p class="lead">A useful trace shows how a result was produced: model and prompt versions, tool calls, durations, token usage, retries, and outcome. Redact secrets and personal data before storing traces, and set retention based on risk.</p>
+            <div class="metric-strip"><div><strong>Latency</strong><span>per model and tool span</span></div><div><strong>Cost</strong><span>tokens, retries, external calls</span></div><div><strong>Quality</strong><span>task and policy outcomes</span></div><div><strong>Safety</strong><span>refusals, approvals, violations</span></div></div>
+            <h3>Example: a structured trace event</h3>
+            <pre><code class="language-json">{
+  "trace_id": "tr_8f12",
+  "parent_span_id": "sp_agent",
+  "span": "tool.lookup_order",
+  "prompt_version": "order-agent-v4",
+  "model": "provider-a/compact",
+  "duration_ms": 84,
+  "input_tokens": 31,
+  "output_tokens": 18,
+  "tool": "lookupOrder",
+  "arguments_redacted": { "orderId": "[ORDER_ID]" },
+  "status": "ok",
+  "policy": { "authorized": true, "approval_required": false }
+}</code></pre>
+            <h3>Evaluate trajectories, not just final prose</h3>
+            <p>Build a small, versioned set of realistic requests and expected properties. Check factual support, tool choice, argument validity, refusal behavior, approval gates, and whether the agent stopped at the right time. Compare trajectories after prompt, model, or tool changes.</p>
+            <div class="two-column"><div><h4>Regression signals</h4><ul><li>Did it call an allowed tool?</li><li>Did the arguments pass schema and policy?</li><li>Did it cite the retrieved evidence?</li><li>Did it avoid an unapproved side effect?</li></ul></div><div><h4>Operational signals</h4><ul><li>p50/p95 latency and timeout rate</li><li>Tokens and cost per completed task</li><li>Tool error, retry, and fallback rates</li><li>Human approval and escalation outcomes</li></ul></div></div>
+            <details class="deep-dive"><summary>Debug a failed run in order</summary><div class="details-body"><ol><li>Find the trace ID and confirm the request was redacted appropriately.</li><li>Check the selected model, prompt version, and policy snapshot.</li><li>Inspect the first unexpected tool call and its validated arguments.</li><li>Compare raw tool result with the model-visible observation.</li><li>Re-run the same evaluation case with a fixed seed or captured inputs where possible.</li><li>Record the failure as a regression test before changing the prompt or code.</li></ol></div></details>
+          </article>
+
+          <article class="topic-section checklist-section" id="checklist" data-category="foundations">
+            <div class="section-kicker">BEFORE YOU SHIP</div><h2>A practical production checklist</h2>
+            <div class="checklist"><label><input type="checkbox"> Every tool is allowlisted, typed, authorized, and bounded.</label><label><input type="checkbox"> Side effects have a human approval or compensating-action policy.</label><label><input type="checkbox"> Memory has consent, retention, access, and deletion rules.</label><label><input type="checkbox"> External content is treated as untrusted data.</label><label><input type="checkbox"> Runs have time, token, tool, retry, and spend limits.</label><label><input type="checkbox"> Traces redact secrets and sensitive personal data.</label><label><input type="checkbox"> Evaluation covers failures, policy behavior, and regressions.</label></div>
+            <p class="closing-note">Build the smallest agent that solves the task. Add autonomy only when evidence shows it improves outcomes—and keep a human in control of consequential decisions.</p>
+          </article>
+          <footer class="site-footer"><span>Building Intelligent Agents · Learn by Example</span><a href="#top">Back to top ↑</a><span>Original educational material · Vanilla HTML, CSS &amp; JavaScript</span></footer>
+        </div>
+      </div>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
